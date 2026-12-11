@@ -1,56 +1,24 @@
-/**
- * @file control.h
- * @brief Функции преобразования X→Q и контроля серии отклонений (Тип B)
- */
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <locale.h>
 
-#ifndef CONTROL_H
-#define CONTROL_H
+int main()
+{
+    setlocale(LC_ALL, "RUS");
 
-/** Коды возврата */
-typedef enum {
-    RC_OK = 0,      /**< Успех */
-    RC_RANGE        /**< Значение вне допустимого диапазона */
-} Rc;
+    double r1, r2;
+    double r_pos, r_par;
 
-/** Состояния процесса */
-typedef enum {
-    STATE_NORM = 0, /**< Норма */
-    STATE_ALARM     /**< Тревога */
-} State;
+    printf("Введите сопротивление 1-го резистора: ");
+    scanf("%lf", &r1);
+    printf("Введите сопротивление 2-го резистора: ");
+    scanf("%lf", &r2);
 
-#define X_MIN 0.0
-#define X_MAX 100.0
+    r_pos = r1 + r2;
+    r_par = (r1 * r2) / (r1 + r2);
 
-/**
- * @brief Проверяет, находится ли значение X в допустимом диапазоне.
- * @param x Показание датчика.
- * @return RC_OK если значение корректно, RC_RANGE иначе.
- */
-Rc validate_x(double x);
+    printf("Сопротивление при последовательном соединении: %.2f Ом\n", r_pos);
+    printf("Сопротивление при параллельном соединении: %.2f Ом\n", r_par);
 
-/**
- * @brief Преобразует показание датчика X в индикатор Q по кусочной функции.
- * @param x Показание датчика (А).
- * @param[out] q Указатель для записи вычисленного Q.
- * @return RC_OK при успехе.
- */
-Rc convert_x_to_q(double x, double *q);
-
-/**
- * @brief Выполняет контроль типа B: ищет серию отклонений от Q0 в одну сторону.
- * @param q Текущее значение индикатора.
- * @param q0 Целевое значение.
- * @param[in,out] series Счётчик текущей серии.
- * @param[in,out] dir Направление отклонения (1 / -1 / 0).
- * @param series_limit Порог длины серии для перехода в ТРЕВОГУ.
- * @return STATE_NORM или STATE_ALARM.
- */
-State check_series(double q, double q0, int *series, int *dir, int series_limit);
-
-/**
- * @brief Выводит текстовое описание состояния в stdout.
- * @param state Текущее состояние процесса.
- */
-void print_state(State state);
-
-#endif /* CONTROL_H */
+    return 0;
+}
